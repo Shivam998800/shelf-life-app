@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shelf Life Calculator</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; }
+#offlineBanner {
+  display:none;
+  background:#ffcc00;
+  padding:10px;
+  margin-bottom:15px;
+  font-weight:bold;
+  border:1px solid #aa9900;
+}
+</style>
+</head>
+<body>
+
+<div id="offlineBanner">You are offline. App is running in offline mode.</div>
+
+<h1>Shelf Life Calculator</h1>
+
+<label>Manufacturing Date:</label>
+<input type="date" id="mfg"><br><br>
+
+<label>Expiry Date:</label>
+<input type="date" id="exp"><br><br>
+
+<label>Today:</label>
+<input type="date" id="today"><br><br>
+
+<button id="calcBtn">Calculate</button>
+
+<div id="result" style="margin-top:20px; font-size:18px;"></div>
+
+<script>
+// Offline banner detection
+function updateOnlineStatus() {
+    const banner = document.getElementById("offlineBanner");
+    banner.style.display = navigator.onLine ? "none" : "block";
+}
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+updateOnlineStatus();
+
+// Calculation
+document.getElementById("calcBtn").addEventListener("click", function () {
+    const mfg = new Date(document.getElementById("mfg").value);
+    const exp = new Date(document.getElementById("exp").value);
+    const today = new Date(document.getElementById("today").value);
+
+    const total = Math.round((exp - mfg) / 86400000);
+    const used = Math.round((today - mfg) / 86400000);
+    const remaining = total - used;
+
+    let usedPercent = ((used / total) * 100).toFixed(2);
+    let remainingPercent = ((remaining / total) * 100).toFixed(2);
+
+    if (remaining < 0) {
+        remainingPercent = 0;
+        usedPercent = 100;
+    }
+
+    document.getElementById("result").innerHTML = `
+        <p>Total: ${total} days</p>
+        <p>Used: ${used} days (${usedPercent}%)</p>
+        <p>Remaining: ${remaining} days (${remainingPercent}%)</p>
+    `;
+});
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
